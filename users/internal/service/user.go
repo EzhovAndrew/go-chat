@@ -9,10 +9,10 @@ import (
 // UserService handles user profile management
 type UserService interface {
 	// CreateProfile creates a new user profile
-	CreateProfile(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error)
+	CreateProfile(ctx context.Context, userID domain.UserID, create *domain.ProfileCreate) (*domain.UserProfile, error)
 
-	// UpdateProfile updates an existing user profile
-	UpdateProfile(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error)
+	// UpdateProfile updates an existing user profile with partial updates
+	UpdateProfile(ctx context.Context, userID domain.UserID, update *domain.ProfileUpdate) (*domain.UserProfile, error)
 
 	// GetProfileByID retrieves a profile by user ID
 	GetProfileByID(ctx context.Context, userID domain.UserID) (*domain.UserProfile, error)

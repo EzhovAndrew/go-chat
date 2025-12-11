@@ -21,12 +21,12 @@ func TestCreateProfile_ValidRequest_ReturnsProfile(t *testing.T) {
 	}
 
 	mockService := &mockUserService{
-		createProfileFunc: func(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error) {
+		createProfileFunc: func(ctx context.Context, userID domain.UserID, create *domain.ProfileCreate) (*domain.UserProfile, error) {
 			if userID.String() != "550e8400-e29b-41d4-a716-446655440000" {
 				t.Errorf("Expected userID '550e8400-e29b-41d4-a716-446655440000', got '%s'", userID.String())
 			}
-			if nickname != "john_doe" {
-				t.Errorf("Expected nickname 'john_doe', got '%s'", nickname)
+			if create.Nickname != "john_doe" {
+				t.Errorf("Expected nickname 'john_doe', got '%s'", create.Nickname)
 			}
 			return expectedProfile, nil
 		},
@@ -57,7 +57,7 @@ func TestCreateProfile_ValidRequest_ReturnsProfile(t *testing.T) {
 
 func TestCreateProfile_ProfileAlreadyExists_ReturnsError(t *testing.T) {
 	mockService := &mockUserService{
-		createProfileFunc: func(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error) {
+		createProfileFunc: func(ctx context.Context, userID domain.UserID, create *domain.ProfileCreate) (*domain.UserProfile, error) {
 			return nil, domain.ErrProfileAlreadyExists
 		},
 	}
@@ -81,7 +81,7 @@ func TestCreateProfile_ProfileAlreadyExists_ReturnsError(t *testing.T) {
 
 func TestCreateProfile_NicknameAlreadyExists_ReturnsError(t *testing.T) {
 	mockService := &mockUserService{
-		createProfileFunc: func(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error) {
+		createProfileFunc: func(ctx context.Context, userID domain.UserID, create *domain.ProfileCreate) (*domain.UserProfile, error) {
 			return nil, domain.ErrNicknameAlreadyExists
 		},
 	}
@@ -105,14 +105,14 @@ func TestCreateProfile_NicknameAlreadyExists_ReturnsError(t *testing.T) {
 
 func TestCreateProfile_WithoutOptionalAvatarURL_HandlesCorrectly(t *testing.T) {
 	mockService := &mockUserService{
-		createProfileFunc: func(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error) {
-			if avatarURL != "" {
-				t.Errorf("Expected empty avatarURL, got '%s'", avatarURL)
+		createProfileFunc: func(ctx context.Context, userID domain.UserID, create *domain.ProfileCreate) (*domain.UserProfile, error) {
+			if create.AvatarURL != "" {
+				t.Errorf("Expected empty avatarURL, got '%s'", create.AvatarURL)
 			}
 			return &domain.UserProfile{
 				UserID:    userID,
-				Nickname:  nickname,
-				Bio:       bio,
+				Nickname:  create.Nickname,
+				Bio:       create.Bio,
 				AvatarURL: "",
 				CreatedAt: time.Now(),
 				UpdatedAt: time.Now(),
@@ -138,4 +138,3 @@ func TestCreateProfile_WithoutOptionalAvatarURL_HandlesCorrectly(t *testing.T) {
 		t.Errorf("Expected empty avatar URL, got '%s'", resp.Profile.AvatarUrl)
 	}
 }
-

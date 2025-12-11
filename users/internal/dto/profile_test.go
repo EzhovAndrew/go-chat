@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/go-chat/users/internal/domain"
+	usersv1 "github.com/go-chat/users/pkg/api/users/v1"
 )
 
 func TestToProtoProfile_ValidProfile_ConvertsCorrectly(t *testing.T) {
@@ -102,3 +103,42 @@ func TestToProtoProfiles_EmptySlice_ReturnsEmptySlice(t *testing.T) {
 	}
 }
 
+func TestToProfileCreate_AllFields_ConvertsCorrectly(t *testing.T) {
+	avatarURL := "https://example.com/avatar.jpg"
+	req := &usersv1.CreateProfileRequest{
+		UserId:    "user-123",
+		Nickname:  "test_user",
+		Bio:       "Test bio",
+		AvatarUrl: &avatarURL,
+	}
+
+	result := ToProfileCreate(req)
+
+	if result.Nickname != "test_user" {
+		t.Errorf("Expected nickname 'test_user', got '%s'", result.Nickname)
+	}
+	if result.Bio != "Test bio" {
+		t.Errorf("Expected bio 'Test bio', got '%s'", result.Bio)
+	}
+	if result.AvatarURL != avatarURL {
+		t.Errorf("Expected avatarURL '%s', got '%s'", avatarURL, result.AvatarURL)
+	}
+}
+
+func TestToProfileCreate_WithoutOptionalAvatarURL_ReturnsEmptyString(t *testing.T) {
+	req := &usersv1.CreateProfileRequest{
+		UserId:   "user-123",
+		Nickname: "test_user",
+		Bio:      "Test bio",
+		// AvatarUrl is nil
+	}
+
+	result := ToProfileCreate(req)
+
+	if result.AvatarURL != "" {
+		t.Errorf("Expected empty avatarURL, got '%s'", result.AvatarURL)
+	}
+	if result.Nickname != "test_user" {
+		t.Errorf("Expected nickname 'test_user', got '%s'", result.Nickname)
+	}
+}

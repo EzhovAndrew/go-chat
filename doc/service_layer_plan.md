@@ -159,9 +159,6 @@ type ProfileRepository interface {
     // SearchByNickname searches profiles with cursor pagination
     // Returns profiles and next cursor (empty if no more results)
     SearchByNickname(ctx context.Context, query, cursor string, limit int32) ([]*domain.UserProfile, string, error)
-    
-    // NicknameExists checks if nickname is taken
-    NicknameExists(ctx context.Context, nickname string) (bool, error)
 }
 ```
 
@@ -178,7 +175,7 @@ func NewUserService(profileRepo repository.ProfileRepository) UserService {
 }
 
 // Implements:
-// - CreateProfile: validate nickname format (regex ^[a-z0-9_]{3,20}$), check uniqueness
+// - CreateProfile: validate nickname format (regex ^[a-z0-9_]{3,20}$), check uniqueness(this check will be implemented using unique constraint on repo layer)
 // - UpdateProfile: validate fields, handle partial updates (empty = no change)
 // - GetProfileByID: direct fetch
 // - GetProfilesByIDs: batch fetch (handles empty list gracefully)
@@ -187,7 +184,7 @@ func NewUserService(profileRepo repository.ProfileRepository) UserService {
 ```
 
 **Key Considerations:**
-- Nickname validation: lowercase alphanumeric + underscore, 3-20 chars
+- Nickname validation: lowercase alphanumeric + underscore, 3-20 chars(Add this to buf validation annotations in proto definitions)
 - UpdateProfile: only update non-empty fields (partial update pattern)
 - SearchByNickname: cursor pagination for scalability
 - Batch operations for efficiency (GetProfilesByIDs)

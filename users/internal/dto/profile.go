@@ -24,3 +24,21 @@ func ToProtoProfiles(profiles []*domain.UserProfile) []*usersv1.UserProfile {
 	return result
 }
 
+// ToProfileCreate converts proto CreateProfileRequest to domain ProfileCreate
+func ToProfileCreate(req *usersv1.CreateProfileRequest) *domain.ProfileCreate {
+	return &domain.ProfileCreate{
+		Nickname:  req.Nickname,
+		Bio:       req.Bio,
+		AvatarURL: req.GetAvatarUrl(), // Use getter for optional field
+	}
+}
+
+// ToProfileUpdate converts proto UpdateProfileRequest to domain ProfileUpdate
+// Handles optional field conversion from proto (*string) to domain update struct
+func ToProfileUpdate(req *usersv1.UpdateProfileRequest) *domain.ProfileUpdate {
+	return &domain.ProfileUpdate{
+		Nickname:  req.Nickname,
+		Bio:       req.Bio,
+		AvatarURL: req.AvatarUrl,
+	}
+}

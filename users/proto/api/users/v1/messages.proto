@@ -30,8 +30,9 @@ message UserProfile {
   // Display name shown to other users (unique, searchable)
   string nickname = 2 [
     (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
-      description: "Display name shown to other users (unique, 1-50 characters)"
+      description: "Display name shown to other users (unique, lowercase alphanumeric + underscore, 3-50 characters)"
       example: "\"john_doe\""
+      pattern: "^[a-z0-9_]{3,50}$"
     }
   ];
   // User's personal description or status message
@@ -76,12 +77,14 @@ message CreateProfileRequest {
   string nickname = 2 [
     (google.api.field_behavior) = REQUIRED,
     (buf.validate.field).string = {
-      min_len: 1,
-      max_len: 50
+      min_len: 3,
+      max_len: 50,
+      pattern: "^[a-z0-9_]{3,50}$"
     },
     (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
-      description: "Desired display name (must be unique, 1-50 characters)"
+      description: "Desired display name (must be unique, lowercase alphanumeric + underscore, 3-50 characters)"
       example: "\"john_doe\""
+      pattern: "^[a-z0-9_]{3,50}$"
     }
   ];
   // Optional personal description or status
@@ -121,12 +124,29 @@ message UpdateProfileRequest {
     (google.api.field_behavior) = REQUIRED,
     (buf.validate.field).string.uuid = true
   ];
-  // New display name (optional, if empty keeps current)
-  string nickname = 2 [(google.api.field_behavior) = OPTIONAL];
-  // New bio text (optional, if empty keeps current)
-  string bio = 3 [(google.api.field_behavior) = OPTIONAL];
-  // New avatar URL (optional, if empty keeps current)
-  string avatar_url = 4 [(google.api.field_behavior) = OPTIONAL];
+  // New display name (optional, omit to keep current)
+  // If provided, must be lowercase alphanumeric + underscore, 3-50 chars
+  optional string nickname = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string = {
+      min_len: 3,
+      max_len: 50,
+      pattern: "^[a-z0-9_]{3,50}$"
+    }
+  ];
+  // New bio text (optional, omit to keep current)
+  optional string bio = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string.max_len = 500
+  ];
+  // New avatar URL (optional, omit to keep current)
+  optional string avatar_url = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string = {
+      uri: true,
+      max_len: 2048
+    }
+  ];
 }
 
 // UpdateProfileResponse returns the updated profile
@@ -174,7 +194,14 @@ message GetProfilesByIDsResponse {
 // GetProfileByNicknameRequest contains the nickname to look up
 message GetProfileByNicknameRequest {
   // Exact nickname to search for (case-sensitive)
-  string nickname = 1 [(google.api.field_behavior) = REQUIRED];
+  string nickname = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string = {
+      min_len: 3,
+      max_len: 50,
+      pattern: "^[a-z0-9_]{3,50}$"
+    }
+  ];
 }
 
 // GetProfileByNicknameResponse returns the requested profile

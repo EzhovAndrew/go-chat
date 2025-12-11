@@ -10,13 +10,14 @@ import (
 
 // UpdateProfile updates an existing user profile
 func (s *Server) UpdateProfile(ctx context.Context, req *usersv1.UpdateProfileRequest) (*usersv1.UpdateProfileResponse, error) {
+	// Convert proto request to domain update struct
+	update := dto.ToProfileUpdate(req)
+
 	// Delegate to service layer
 	profile, err := s.userService.UpdateProfile(
 		ctx,
 		domain.NewUserID(req.UserId),
-		req.Nickname,
-		req.Bio,
-		req.AvatarUrl,
+		update,
 	)
 	if err != nil {
 		return nil, err // Middleware will map domain error to gRPC status

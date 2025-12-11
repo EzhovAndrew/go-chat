@@ -10,6 +10,11 @@ import (
 	usersv1 "github.com/go-chat/users/pkg/api/users/v1"
 )
 
+// Helper function to create string pointers for optional fields
+func stringPtr(s string) *string {
+	return &s
+}
+
 func TestUpdateProfile_ValidRequest_ReturnsUpdatedProfile(t *testing.T) {
 	expectedProfile := &domain.UserProfile{
 		UserID:    domain.NewUserID("550e8400-e29b-41d4-a716-446655440000"),
@@ -21,12 +26,12 @@ func TestUpdateProfile_ValidRequest_ReturnsUpdatedProfile(t *testing.T) {
 	}
 
 	mockService := &mockUserService{
-		updateProfileFunc: func(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error) {
+		updateProfileFunc: func(ctx context.Context, userID domain.UserID, update *domain.ProfileUpdate) (*domain.UserProfile, error) {
 			if userID.String() != "550e8400-e29b-41d4-a716-446655440000" {
 				t.Errorf("Expected userID '550e8400-e29b-41d4-a716-446655440000', got '%s'", userID.String())
 			}
-			if nickname != "new_nickname" {
-				t.Errorf("Expected nickname 'new_nickname', got '%s'", nickname)
+			if update.Nickname == nil || *update.Nickname != "new_nickname" {
+				t.Errorf("Expected nickname 'new_nickname'")
 			}
 			return expectedProfile, nil
 		},
@@ -35,9 +40,9 @@ func TestUpdateProfile_ValidRequest_ReturnsUpdatedProfile(t *testing.T) {
 	server := NewServer(mockService)
 	req := &usersv1.UpdateProfileRequest{
 		UserId:    "550e8400-e29b-41d4-a716-446655440000",
-		Nickname:  "new_nickname",
-		Bio:       "Updated bio",
-		AvatarUrl: "https://example.com/new_avatar.jpg",
+		Nickname:  stringPtr("new_nickname"),
+		Bio:       stringPtr("Updated bio"),
+		AvatarUrl: stringPtr("https://example.com/new_avatar.jpg"),
 	}
 
 	resp, err := server.UpdateProfile(context.Background(), req)
@@ -53,7 +58,7 @@ func TestUpdateProfile_ValidRequest_ReturnsUpdatedProfile(t *testing.T) {
 
 func TestUpdateProfile_ProfileNotFound_ReturnsError(t *testing.T) {
 	mockService := &mockUserService{
-		updateProfileFunc: func(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error) {
+		updateProfileFunc: func(ctx context.Context, userID domain.UserID, update *domain.ProfileUpdate) (*domain.UserProfile, error) {
 			return nil, domain.ErrProfileNotFound
 		},
 	}
@@ -61,7 +66,7 @@ func TestUpdateProfile_ProfileNotFound_ReturnsError(t *testing.T) {
 	server := NewServer(mockService)
 	req := &usersv1.UpdateProfileRequest{
 		UserId:   "550e8400-e29b-41d4-a716-446655440000",
-		Nickname: "new_nickname",
+		Nickname: stringPtr("new_nickname"),
 	}
 
 	_, err := server.UpdateProfile(context.Background(), req)
@@ -77,7 +82,7 @@ func TestUpdateProfile_ProfileNotFound_ReturnsError(t *testing.T) {
 
 func TestUpdateProfile_NicknameAlreadyExists_ReturnsError(t *testing.T) {
 	mockService := &mockUserService{
-		updateProfileFunc: func(ctx context.Context, userID domain.UserID, nickname, bio, avatarURL string) (*domain.UserProfile, error) {
+		updateProfileFunc: func(ctx context.Context, userID domain.UserID, update *domain.ProfileUpdate) (*domain.UserProfile, error) {
 			return nil, domain.ErrNicknameAlreadyExists
 		},
 	}
@@ -85,7 +90,7 @@ func TestUpdateProfile_NicknameAlreadyExists_ReturnsError(t *testing.T) {
 	server := NewServer(mockService)
 	req := &usersv1.UpdateProfileRequest{
 		UserId:   "550e8400-e29b-41d4-a716-446655440000",
-		Nickname: "taken_nickname",
+		Nickname: stringPtr("taken_nickname"),
 	}
 
 	_, err := server.UpdateProfile(context.Background(), req)
@@ -98,4 +103,3 @@ func TestUpdateProfile_NicknameAlreadyExists_ReturnsError(t *testing.T) {
 		t.Errorf("Expected ErrNicknameAlreadyExists, got: %v", err)
 	}
 }
-
